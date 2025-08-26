@@ -19,6 +19,7 @@ import itertools
 import time
 
 import torch.nn as nn
+import torch.nn.utils.prune as prune
 
 from data.utils import(
   my_dataset_map
@@ -31,14 +32,17 @@ from utils import (
 
 from wb import (
   get_optimal_permutation,
-  permute_weights
+  permute_weights,
+  weights_permute
 )
 
 
 
 def extract_and_compress(
   MLP,
-  sparsity
+  sparsity,
+  layer,
+  extract_type='ot'
 ):
   
   n,p = MLP.experts[0].w1.weight.shape
@@ -81,7 +85,7 @@ def extract_and_compress(
     torch.cuda.empty_cache()
   
   
-  wd_extract = torch.load(f'./extract_saved-0/layer{layer}-{extract_type}.pt').to(torch.float16)
+  wd_extract = torch.load(f'./extract_saved-0/wd-layer{layer}-{extract_type}.pt').to(torch.float16)
   
     
   res_compress(wd_extract)  
@@ -99,7 +103,8 @@ def expert_pruning(k,sparsity,ex_type=None,cp_type=None):
       
       extract_and_compress(
         MLP=model.model.layers[i].block_sparse_moe,
-        sparsity=sparsity)
+        sparsity=sparsity,
+        layer=i)
       
 
 

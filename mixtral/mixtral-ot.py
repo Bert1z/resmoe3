@@ -32,6 +32,9 @@ wd_weights = torch.stack([torch.full((n,), (1.0 / n),dtype=torch.float32)
 
 wd_extract = ot.lp.free_support_barycenter(measures_locations=wd, measures_weights=wd_weights, X_init=wd[q], numItermax = 100, numThreads='max')
 
+import os
+os.makedirs(f'./extract_saved-{q}', exist_ok=True)
+
 torch.save(wd_extract,f'./extract_saved-{q}/wd-layer{layer}-ot.pt')
 
 T = get_optimal_permutation(wd, wd_weights, wd_extract)
